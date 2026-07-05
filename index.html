@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>数秘術チャート</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="数秘術">
+<meta name="theme-color" content="#f5f4f0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:#f5f4f0;color:#2c2c2a;padding:1rem;padding-bottom:3rem}
+h1{font-size:18px;font-weight:500;margin-bottom:1rem}
+.section{background:#fff;border:0.5px solid rgba(0,0,0,.12);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.section-title{font-size:12px;color:#888780;margin-bottom:10px;font-weight:500;letter-spacing:.03em}
+.input-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.input-row:last-child{margin-bottom:0}
+label{font-size:13px;color:#5f5e5a;white-space:nowrap;width:28px}
+input[type=number],input[type=text]{height:36px;padding:0 10px;font-size:14px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;background:#fff;color:#2c2c2a;outline:none}
+input[type=number]{width:80px}
+input[type=text]{flex:1;min-width:140px}
+input:focus{border-color:rgba(0,0,0,.4)}
+button{height:36px;padding:0 16px;font-size:14px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;background:transparent;color:#2c2c2a;cursor:pointer;white-space:nowrap}
+button:hover{background:#f5f4f0}
+button:active{background:#e8e7e3}
+.btn-copy-all{width:100%;height:40px;font-size:14px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;background:transparent;color:#2c2c2a;cursor:pointer;margin-bottom:1rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-copy-all:active{background:#f5f4f0}
+.btn-del{height:28px;padding:0 10px;font-size:12px;border:0.5px solid rgba(0,0,0,.15);border-radius:6px;background:transparent;color:#888780;cursor:pointer;white-space:nowrap}
+.btn-del:hover{background:#FAECE7;color:#993C1D;border-color:#F0997B}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.card{background:#f5f4f0;border-radius:8px;padding:12px 14px}
+.card-label{font-size:11px;color:#888780;margin-bottom:4px}
+.card-val{font-size:22px;font-weight:500;color:#2c2c2a;line-height:1.2}
+.card-sub{font-size:11px;color:#888780;margin-top:3px;line-height:1.6}
+.badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:4px;margin-left:4px;vertical-align:middle}
+.bm{background:#E6F1FB;color:#0C447C}
+.bk{background:#FAECE7;color:#993C1D}
+.tbl{width:100%;font-size:13px;border-collapse:collapse}
+.tbl td,.tbl th{padding:7px 10px;border-bottom:0.5px solid rgba(0,0,0,.08);color:#2c2c2a}
+.tbl th{font-weight:500;color:#888780;font-size:12px;text-align:left}
+.tbl tr:last-child td{border-bottom:none}
+.name-block{margin-bottom:12px}
+.name-line{margin-bottom:8px}
+.name-line-label{font-size:11px;color:#888780;margin-bottom:4px}
+.char-row{display:flex;gap:3px;flex-wrap:wrap}
+.char-cell{text-align:center;padding:4px;background:#fff;border-radius:4px;min-width:28px;border:0.5px solid rgba(0,0,0,.08)}
+.char-cell .c{font-weight:500;font-size:13px;color:#2c2c2a}
+.char-cell .n{font-size:11px;color:#888780}
+#result{display:none}
+.copyable{cursor:pointer;border-radius:6px;padding:2px 6px;margin:-2px -6px;transition:background .15s}
+.copyable:active{background:rgba(29,158,117,.15)}
+.copy-hint{font-size:11px;color:#1D9E75;margin-left:4px;opacity:0;transition:opacity .3s}
+.copy-hint.show{opacity:1}
+.hist-item{border:0.5px solid rgba(0,0,0,.1);border-radius:10px;margin-bottom:8px;background:#fff;overflow:hidden}
+.hist-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer}
+.hist-header:active{background:#f5f4f0}
+.hist-name{font-size:14px;font-weight:500;color:#2c2c2a}
+.hist-date{font-size:12px;color:#888780;margin-top:2px}
+.hist-arrow{font-size:12px;color:#888780;transition:transform .2s;flex-shrink:0}
+.hist-arrow.open{transform:rotate(180deg)}
+.hist-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 12px}
+.chip{font-size:12px;background:#f5f4f0;border-radius:6px;padding:4px 8px;color:#2c2c2a}
+.chip span{color:#888780;margin-right:3px}
+.hist-detail{display:none;border-top:0.5px solid rgba(0,0,0,.08);padding:12px 14px;font-size:12px;color:#5f5e5a;line-height:1.8}
+.hist-detail.open{display:block}
+.hist-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#history-section{display:none}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#2c2c2a;color:#fff;font-size:13px;padding:8px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<h1>数秘術チャート</h1>
+
+<div class="section">
+  <div class="section-title">生年月日</div>
+  <div class="input-row">
+    <label>年</label><input type="number" id="yr" value="1988" min="1800" max="2100">
+    <label>月</label><input type="number" id="mo" value="12" min="1" max="12" style="width:65px">
+    <label>日</label><input type="number" id="dy" value="26" min="1" max="31" style="width:65px">
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">名前（ヘボン式ローマ字）</div>
+  <div class="input-row">
+    <label>姓</label><input type="text" id="nm1" value="NAKASAKI" placeholder="例: NAKASAKI">
+  </div>
+  <div class="input-row">
+    <label>名</label><input type="text" id="nm2" value="YUSHIN" placeholder="例: YUSHIN">
+    <button onclick="calc()">計算</button>
+  </div>
+</div>
+
+<div id="result">
+  <button class="btn-copy-all" onclick="toggleCopyBox()">📋 計算結果をテキストで表示・コピー</button>
+  <div id="copy-box" style="display:none;margin-bottom:1rem">
+    <textarea id="copy-text" readonly style="width:100%;height:220px;font-size:12px;line-height:1.7;padding:10px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;background:#f5f4f0;color:#2c2c2a;resize:none;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif"></textarea>
+    <button onclick="selectAll()" style="margin-top:6px;width:100%;height:36px;font-size:13px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;background:transparent;color:#2c2c2a;cursor:pointer">↑ 全選択（そのままコピーしてください）</button>
+  </div>
+
+  <div class="section">
+    <div class="section-title">誕生日チャート</div>
+    <div style="margin-bottom:10px">
+      <span id="disp-date" class="copyable" onclick="copyDate()" title="タップでコピー"></span>
+      <span class="copy-hint" id="hint-date">コピーしました</span>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="card-label">LP 生命数</div><div class="card-val" id="r-lp"></div><div class="card-sub" id="r-lp-s"></div></div>
+      <div class="card"><div class="card-label">B 誕生日</div><div class="card-val" id="r-b"></div><div class="card-sub" id="r-b-s"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">名前チャート</div>
+    <div style="margin-bottom:10px">
+      <span id="disp-name" class="copyable" onclick="copyName()" title="タップでコピー"></span>
+      <span class="copy-hint" id="hint-name">コピーしました</span>
+    </div>
+    <div id="char-display" class="name-block"></div>
+    <div class="grid">
+      <div class="card"><div class="card-label">D 運命数</div><div class="card-val" id="r-d"></div><div class="card-sub" id="r-d-s"></div></div>
+      <div class="card"><div class="card-label">S ハート数</div><div class="card-val" id="r-s"></div><div class="card-sub" id="r-s-s"></div></div>
+      <div class="card"><div class="card-label">P 人格数</div><div class="card-val" id="r-p"></div><div class="card-sub" id="r-p-s"></div></div>
+      <div class="card"><div class="card-label">実現数 LP+D</div><div class="card-val" id="r-real"></div><div class="card-sub" id="r-real-s"></div></div>
+      <div class="card"><div class="card-label">H 習慣数</div><div class="card-val" id="r-h"></div><div class="card-sub" id="r-h-s"></div></div>
+      <div class="card"><div class="card-label">欠落数</div><div class="card-val" id="r-miss" style="font-size:16px;padding-top:4px"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">気質のバランス（出現回数）</div>
+    <div class="grid">
+      <div class="card"><div class="card-label">身体数 D·M·V·N·E·W</div><div class="card-val" id="r-body"></div></div>
+      <div class="card"><div class="card-label">知性数 A·J·S·H·Q·Z</div><div class="card-val" id="r-intel"></div></div>
+      <div class="card"><div class="card-label">感情数 B·K·T·C·L·U·F·O·X</div><div class="card-val" id="r-emo"></div></div>
+      <div class="card"><div class="card-label">直感数 G·P·Y·I·R</div><div class="card-val" id="r-intuit"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">特性数（名前に出現した数字の回数）</div>
+    <div style="position:relative;width:100%;height:200px">
+      <canvas id="barChart" role="img" aria-label="1から9の出現回数棒グラフ">特性数グラフ</canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">頂点数・試練数・期間</div>
+    <table class="tbl">
+      <tr><th>期</th><th>期間</th><th>頂点数</th><th>試練数</th></tr>
+      <tbody id="r-peaks"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="history-section" class="section">
+  <div class="section-title">過去の計算結果</div>
+  <div id="hist-list"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONV={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,I:9,J:1,K:2,L:3,M:4,N:5,O:6,P:7,Q:8,R:9,S:1,T:2,U:3,V:4,W:5,X:6,Y:7,Z:8};
+const VOWELS=new Set('AEIOU');
+const MASTER=new Set();for(let i=11;i<100;i+=11)MASTER.add(i);
+const KARMA=new Set([13,14,16,19]);
+const SPECIAL=new Set([...MASTER,...KARMA]);
+
+function dsum(n){return String(n).split('').reduce((a,c)=>a+parseInt(c),0)}
+function reduce(n){while(n>9&&!SPECIAL.has(n))n=dsum(n);return n}
+function badge(n){
+  if(MASTER.has(n))return'<span class="badge bm">マスター</span>';
+  if(KARMA.has(n))return'<span class="badge bk">カルマ</span>';
+  return'';
+}
+function badgeText(n){
+  if(MASTER.has(n))return'（マスター）';
+  if(KARMA.has(n))return'（カルマ）';
+  return'';
+}
+
+let barInst=null;
+let currentResult=null;
+
+// IndexedDB
+let db=null;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('numeroDB',1);
+    req.onupgradeneeded=e=>{e.target.result.createObjectStore('history',{keyPath:'id',autoIncrement:true})};
+    req.onsuccess=e=>{db=e.target.result;res(db)};
+    req.onerror=()=>rej();
+  });
+}
+function saveRecord(rec){
+  return new Promise(res=>{
+    const tx=db.transaction('history','readwrite');
+    tx.objectStore('history').add(rec);
+    tx.oncomplete=()=>res();
+  });
+}
+function getAllRecords(){
+  return new Promise(res=>{
+    const tx=db.transaction('history','readonly');
+    const req=tx.objectStore('history').getAll();
+    req.onsuccess=()=>res(req.result.reverse());
+  });
+}
+function deleteRecord(id){
+  return new Promise(res=>{
+    const tx=db.transaction('history','readwrite');
+    tx.objectStore('history').delete(id);
+    tx.oncomplete=()=>res();
+  });
+}
+
+// トースト
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),1800);
+}
+
+// コピー
+function copyText(text){
+  if(navigator.clipboard){navigator.clipboard.writeText(text).catch(()=>{})}
+  else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t)}
+}
+function copyName(){
+  if(!currentResult)return;
+  copyText(currentResult.sei+' '+currentResult.mei);
+  showHint('hint-name');toast('名前をコピーしました');
+}
+function copyDate(){
+  if(!currentResult)return;
+  const {yr,mo,dy}=currentResult;
+  copyText(`${yr}/${String(mo).padStart(2,'0')}/${String(dy).padStart(2,'0')}`);
+  showHint('hint-date');toast('生年月日をコピーしました');
+}
+function showHint(id){
+  const el=document.getElementById(id);
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1500);
+}
+function buildText(){
+  if(!currentResult)return'';
+  const r=currentResult;
+  const peakLabels=['誕生〜'+r.end1+'歳',r.s2+'〜'+r.e2+'歳',r.s3+'〜'+r.e3+'歳',r.s4+'歳〜終生'];
+  return`【数秘術チャート】
+名前：${r.sei} ${r.mei}
+生年月日：${r.yr}/${String(r.mo).padStart(2,'0')}/${String(r.dy).padStart(2,'0')}
+
+■ 誕生日チャート
+LP 生命数：${r.lp}${badgeText(r.lp)}（${r.yr}→${r.yv} / ${r.mo}→${r.mv} / ${r.dy}→${r.dv} → 合計${r.lp_sum}）
+B 誕生日：${r.b}
+
+■ 名前チャート
+D 運命数：${r.D}${badgeText(r.D)}（合計${r.Dsum}）
+S ハート数：${r.S}${badgeText(r.S)}（母音合計${r.Ssum}）
+P 人格数：${r.P}${badgeText(r.P)}（子音合計${r.Psum}）
+実現数：${r.real}${badgeText(r.real)}（${r.lp}+${r.D}=${r.real_sum}）
+H 習慣数：${r.H}${badgeText(r.H)}（文字数${r.letterCount}）
+欠落数：${r.missing.length?r.missing.join('・'):'なし'}
+
+■ 気質のバランス（出現回数）
+身体数：${r.body}　知性数：${r.intel}　感情数：${r.emo}　直感数：${r.intuit}
+
+■ 特性数（1〜9の出現回数）
+${[1,2,3,4,5,6,7,8,9].map(i=>`${i}:${r.counts[i]||0}回`).join('　')}
+
+■ 頂点数・試練数・期間
+${r.peaks.map((p,i)=>`第${i+1}期 ${peakLabels[i]}　頂点数:${p[0]}${badgeText(p[0])}　試練数:${p[1]}${badgeText(p[1])}`).join('\n')}`;
+}
+function toggleCopyBox(){
+  const box=document.getElementById('copy-box');
+  const ta=document.getElementById('copy-text');
+  if(box.style.display==='none'){
+    ta.value=buildText();
+    box.style.display='block';
+    ta.scrollTop=0;
+  } else {
+    box.style.display='none';
+  }
+}
+function selectAll(){
+  const ta=document.getElementById('copy-text');
+  ta.select();
+  ta.setSelectionRange(0,99999);
+  try{document.execCommand('copy');toast('コピーしました！');}catch(e){toast('上のテキストを長押し→全選択→コピーしてください');}
+}
+
+async function renderHist(){
+  const records=await getAllRecords();
+  const sec=document.getElementById('history-section');
+  const list=document.getElementById('hist-list');
+  if(!records.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  list.innerHTML=records.map(r=>{
+    const peakLabels=['誕生〜'+r.end1+'歳',r.s2+'〜'+r.e2+'歳',r.s3+'〜'+r.e3+'歳',r.s4+'歳〜終生'];
+    const detail=`LP ${r.lp}${badgeText(r.lp)} ／ D ${r.D}${badgeText(r.D)} ／ S ${r.S} ／ P ${r.P} ／ 実現数 ${r.real}${badgeText(r.real)} ／ H ${r.H}${badgeText(r.H)}<br>
+欠落数：${r.missing.length?r.missing.join('・'):'なし'}<br>
+身体:${r.body} 知性:${r.intel} 感情:${r.emo} 直感:${r.intuit}<br>
+特性数 — ${[1,2,3,4,5,6,7,8,9].map(i=>`${i}:${r.counts[i]||0}`).join(' ')}<br><br>
+${r.peaks.map((p,i)=>`第${i+1}期 ${peakLabels[i]}　頂点:${p[0]}${badgeText(p[0])}　試練:${p[1]}${badgeText(p[1])}`).join('<br>')}`;
+    return`<div class="hist-item">
+      <div class="hist-header" onclick="toggleHist(${r.id})">
+        <div>
+          <div class="hist-name">${r.sei} ${r.mei}</div>
+          <div class="hist-date">${r.yr}.${String(r.mo).padStart(2,'0')}.${String(r.dy).padStart(2,'0')} &nbsp;·&nbsp; ${r.ts}</div>
+        </div>
+        <span class="hist-arrow" id="arrow-${r.id}">▼</span>
+      </div>
+      <div class="hist-detail" id="detail-${r.id}">${detail}
+        <div class="hist-actions">
+          <button class="btn-del" onclick="delHist(${r.id})">この記録を削除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHist(id){
+  const det=document.getElementById('detail-'+id);
+  const arr=document.getElementById('arrow-'+id);
+  const open=det.classList.toggle('open');
+  arr.classList.toggle('open',open);
+}
+
+async function delHist(id){
+  await deleteRecord(id);
+  renderHist();
+}
+
+function calc(){
+  const yr=parseInt(document.getElementById('yr').value);
+  const mo=parseInt(document.getElementById('mo').value);
+  const dy=parseInt(document.getElementById('dy').value);
+  const sei=document.getElementById('nm1').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const mei=document.getElementById('nm2').value.toUpperCase().replace(/[^A-Z]/g,'');
+  const letters=[...(sei+mei)].filter(c=>c>='A'&&c<='Z');
+  if(!letters.length||isNaN(yr)||isNaN(mo)||isNaN(dy))return;
+
+  const yv=reduce(yr),mv=reduce(mo),dv=reduce(dy);
+  const lp_sum=yv+mv+dv;const lp=reduce(lp_sum);
+  const b=reduce(dy);
+  const vals=letters.map(c=>CONV[c]);
+  const Dsum=vals.reduce((a,b)=>a+b,0);const D=reduce(Dsum);
+  const Ssum=letters.filter(c=>VOWELS.has(c)).map(c=>CONV[c]).reduce((a,b)=>a+b,0);const S=reduce(Ssum);
+  const Psum=letters.filter(c=>!VOWELS.has(c)).map(c=>CONV[c]).reduce((a,b)=>a+b,0);const P=reduce(Psum);
+  const real_sum=lp+D;const real=reduce(real_sum);
+  const H=reduce(letters.length);
+  const counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+  const missing=[];for(let i=1;i<=9;i++)if(!counts[i])missing.push(i);
+  const bodyL=new Set('DMVNEW'),intelL=new Set('AJSHQZ'),emoL=new Set('BKTCLUFOX'),intuitL=new Set('GPYIR');
+  const body=letters.filter(c=>bodyL.has(c)).length;
+  const intel=letters.filter(c=>intelL.has(c)).length;
+  const emo=letters.filter(c=>emoL.has(c)).length;
+  const intuit=letters.filter(c=>intuitL.has(c)).length;
+  const lp_single=reduce(lp>9?dsum(lp):lp);
+  const end1=36-lp_single;
+  const s2=end1+1,e2=end1+8,s3=e2+1,e3=e2+8,s4=e3+1;
+  const mm=mv,md=dv,my=yv;
+  const p1=reduce(mm+md),p2=reduce(md+my),p3=reduce(p1+p2),p4=reduce(mm+my);
+  const t1=reduce(Math.abs(mm-md)),t2=reduce(Math.abs(md-my)),t3=reduce(Math.abs(t1-t2)),t4=reduce(Math.abs(mm-my));
+  const peaks=[[p1,t1],[p2,t2],[p3,t3],[p4,t4]];
+
+  currentResult={sei,mei,yr,mo,dy,yv,mv,dv,lp_sum,lp,b,Dsum,D,Ssum,S,Psum,P,real_sum,real,H,letterCount:letters.length,missing,body,intel,emo,intuit,counts,peaks,end1,s2,e2,s3,e3,s4};
+
+  // 表示
+  document.getElementById('disp-name').textContent=`${sei} ${mei} 👆`;
+  document.getElementById('disp-date').textContent=`${yr}/${String(mo).padStart(2,'0')}/${String(dy).padStart(2,'0')} 👆`;
+
+  document.getElementById('r-lp').innerHTML=lp+badge(lp);
+  document.getElementById('r-lp-s').innerHTML=`${yr}→${yv}<br>${mo}→${mv}<br>${dy}→${dv}<br>合計 ${lp_sum}`;
+  document.getElementById('r-b').innerHTML=b+badge(b);
+  document.getElementById('r-b-s').textContent=`${dy}→${b}`;
+  document.getElementById('r-d').innerHTML=D+badge(D);
+  document.getElementById('r-d-s').textContent=`合計${Dsum}`;
+  document.getElementById('r-s').innerHTML=S+badge(S);
+  document.getElementById('r-s-s').textContent=`母音合計${Ssum}`;
+  document.getElementById('r-p').innerHTML=P+badge(P);
+  document.getElementById('r-p-s').textContent=`子音合計${Psum}`;
+  document.getElementById('r-real').innerHTML=real+badge(real);
+  document.getElementById('r-real-s').textContent=`${lp}+${D}=${real_sum}`;
+  document.getElementById('r-h').innerHTML=H+badge(H);
+  document.getElementById('r-h-s').textContent=`文字数${letters.length}`;
+  document.getElementById('r-miss').textContent=missing.length?missing.join('・'):'なし';
+  document.getElementById('r-body').textContent=body;
+  document.getElementById('r-intel').textContent=intel;
+  document.getElementById('r-emo').textContent=emo;
+  document.getElementById('r-intuit').textContent=intuit;
+
+  function makeCharRow(str){
+    return[...str].filter(c=>c>='A'&&c<='Z').map(c=>`<div class="char-cell"><div class="c">${c}</div><div class="n">${CONV[c]}</div></div>`).join('');
+  }
+  document.getElementById('char-display').innerHTML=`
+    <div class="name-line"><div class="name-line-label">姓 ${sei}</div><div class="char-row">${makeCharRow(sei)}</div></div>
+    <div class="name-line" style="margin-top:8px"><div class="name-line-label">名 ${mei}</div><div class="char-row">${makeCharRow(mei)}</div></div>`;
+
+  const peakLabels=[`誕生〜${end1}歳`,`${s2}〜${e2}歳`,`${s3}〜${e3}歳`,`${s4}歳〜終生`];
+  document.getElementById('r-peaks').innerHTML=peaks.map((p,i)=>`<tr><td>第${i+1}期</td><td>${peakLabels[i]}</td><td>${p[0]}${badge(p[0])}</td><td>${p[1]}${badge(p[1])}</td></tr>`).join('');
+
+  if(barInst)barInst.destroy();
+  barInst=new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels:['1','2','3','4','5','6','7','8','9'],datasets:[{label:'出現回数',data:[1,2,3,4,5,6,7,8,9].map(i=>counts[i]||0),backgroundColor:'#1D9E75',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{stepSize:1,precision:0},grid:{color:'rgba(0,0,0,.06)'}},x:{grid:{display:false}}}}
+  });
+
+  document.getElementById('result').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+
+  const now=new Date();
+  const ts=`${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  saveRecord({...currentResult,ts}).then(()=>renderHist());
+}
+
+openDB().then(()=>renderHist());
+</script>
+</body>
+</html>
